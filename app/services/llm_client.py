@@ -60,7 +60,7 @@ class LLMClient:
     @retry(
         # 最多尝试 3 次（含首次）
         stop=stop_after_attempt(3),
-        # 指数退避：tenacity 9.x 实测为 2s、4s...，单次等待上限 10s
+        # 指数退避：1s、2s、4s...（attempt_number-1 为指数，multiplier=1），单次等待上限 10s
         wait=wait_exponential(multiplier=1, min=1, max=10),
         # 只对上面定义的网络瞬时异常重试；HTTPStatusError 不会触发重试
         retry=retry_if_exception_type(RETRYABLE_EXCEPTIONS),

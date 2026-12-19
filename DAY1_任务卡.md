@@ -119,7 +119,7 @@ Semaphore 限的是"在飞（in-flight）数"=并发度，即 `await post` 发�
 | - | ------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | 1 | 看 `/docs`                                   | 出现 `/` 和 `/knowledge/ask`                                       | `main.py` 有没有 `include_router`；缺 `__init__.py` 会报 `ModuleNotFoundError` |
 | 2 | `.env` 换 `model` 或厂商                        | 同一份代码跑通（填真 key 才能真调）                                            | `settings.model` 有没有写死厂商名                                               |
-| 3 | `BASE_URL` 改成 `http://127.0.0.1:9`，调 `/ask` | 卡几秒后抛 `ConnectError`；**用打点数发起几次请求=3 来判断重试**（别数秒、别找 Retrying 日志） | 装饰器参数；tenacity 9.x 等的是 2s/4s 不是 1s/2s                                   |
+| 3 | `BASE_URL` 改成 `http://127.0.0.1:9`，调 `/ask` | 卡几秒后抛 `ConnectError`；**用打点数发起几次请求=3 来判断重试**（别数秒、别找 Retrying 日志） | 装饰器参数；等待是 1s/2s（指数=attempt_number-1，multiplier=1）                     |
 | 4 | 并发发 10 个请求                                  | 同时最多 5 个在飞（临时给 call 加 `print` 看 enter/leave）                    | `async with self.sem` 有没有包住 post；实例是不是同一个                               |
 
 > 实验 3 提醒：不要用"写错 api_key"验重试——401 是 `HTTPStatusError`，本就不重试。

@@ -156,7 +156,9 @@ git push -u origin main
 
 - [x] 三个核心文件自己下需求生成、能讲出每个设计理由
 - [x] 4 个实验亲手跑过、现象对上（2026-12-19 全部跑通）
-- [ ] 两次 commit 已 push ← **剩这一步，需 GitHub 仓库**
+- [x] commit 已 push（2026-12-19，18 objects；`main` → `origin/main`，已建立 upstream 跟踪）  
+  仓库：https://github.com/wang123546/m1-resilient-llm-client.git（分支 `main`）  
+  注意：`.env` 已被 `.gitignore` 排除，密钥没有进仓库；只推了 `.env.example` 占位模板。
 - [x] EVAL_NOTES.md 记了白天 3 问（2026-12-19 已从参考副本复制到个人仓库，内容基于公开源码、合规）
 - [x] 闭卷 3 题过关（2026-12-19 3/3 过，题1补"指数退避+两者关系"、题3补"多环境+集中管理"即满分）
 - [x] 没熬夜（卡住记 TODO）

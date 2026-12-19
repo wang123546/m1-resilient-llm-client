@@ -57,16 +57,10 @@ class LLMClient:
         # 并发信号量：控制同时进行的请求数量，默认 5
         self._semaphore = asyncio.Semaphore(max_concurrency)
 
-    async def call(self, prompt: str) -> str:
-        """对外入口：发送 prompt，返回模型回答文本。"""
-        # 在信号量保护下执行“请求 + 重试”全过程，防止重试风暴打满并发
-        async with self._semaphore:
-            return await self._post_with_retry(prompt)
-
     @retry(
         # 最多尝试 3 次（含首次）
         stop=stop_after_attempt(3),
-        # 指数退避：1s、2s、4s...，单次最长 10s
+        # 指数退避：tenacity 9.x 实测为 2s、4s...，单次等待上限 10s
         wait=wait_exponential(multiplier=1, min=1, max=10),
         # 只对上面定义的网络瞬时异常重试；HTTPStatusError 不会触发重试
         retry=retry_if_exception_type(RETRYABLE_EXCEPTIONS),
@@ -75,27 +69,32 @@ class LLMClient:
         # 重试耗尽后抛出原始异常，而不是 tenacity 的 RetryError
         reraise=True,
     )
-    async def _post_with_retry(self, prompt: str) -> str:
-        """真正发请求的方法，被 tenacity 装饰。"""
-        # POST 到 {base_url}chat/completions（OpenAI 兼容接口）
-        response = await self._client.post(
-            "chat/completions",
-            json={
-                "model": settings.model,
-                # OpenAI Chat 消息格式
-                "messages": [
-                    {"role": "user", "content": prompt},
-                ],
-            },
-        )
+    async def call(self, prompt: str) -> str:
+        """对外入口：带重试；每次重试重新拿闸门钥匙，退避不占并发名额。"""
+        return await self._post(prompt)
 
-        # 非 2xx 抛 httpx.HTTPStatusError；
-        # 它不在 RETRYABLE_EXCEPTIONS 中 → 400/401 会立刻失败、不重试
-        response.raise_for_status()
+    async def _post(self, prompt: str) -> str:
+        """单次实际请求：闸门只包住这一段，退出即还钥匙。"""
+        async with self._semaphore:
+            # POST 到 {base_url}chat/completions（OpenAI 兼容接口）
+            response = await self._client.post(
+                "chat/completions",
+                json={
+                    "model": settings.model,
+                    # OpenAI Chat 消息格式
+                    "messages": [
+                        {"role": "user", "content": prompt},
+                    ],
+                },
+            )
 
-        # 解析 JSON 并按 OpenAI 返回结构取回答文本
-        data = response.json()
-        return data["choices"][0]["message"]["content"]
+            # 非 2xx 抛 httpx.HTTPStatusError；
+            # 它不在 RETRYABLE_EXCEPTIONS 中 → 400/401 会立刻失败、不重试
+            response.raise_for_status()
+
+            # 解析 JSON 并按 OpenAI 返回结构取回答文本
+            data = response.json()
+            return data["choices"][0]["message"]["content"]
 
     async def aclose(self) -> None:
         """关闭底层连接池，应用关闭时调用。"""

@@ -1,0 +1,15 @@
+# 让 Git 自动识别文本文件并统一换行符
+* text=auto
+
+# 二进制文件禁止换行转换，防止 checkout 时损坏
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.zip binary
+
+# 文本文件明确用 LF，跨平台一致
+*.py text eol=lf
+*.md text eol=lf
+*.txt text eol=lf

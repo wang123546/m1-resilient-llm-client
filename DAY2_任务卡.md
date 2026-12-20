@@ -57,6 +57,7 @@ python -m make_sample_pdf
 - [ ] `step = chunk_size - overlap` 为什么是 overlap 的全部秘密？
 
 <details>
+
 <summary>参考答要点</summary>
 
 步长 = 512 - 50 = 462，小于块长 512，所以相邻块会重叠 50 字符（块 A `[0:512]`、块 B `[462:974]`，共享 `[462:512]`）。若步长 = 512（无 overlap），块首尾相接、边界处答案被切断。见手册 3.3。
@@ -66,6 +67,7 @@ python -m make_sample_pdf
 - [ ] 为什么页码/标题元数据必须随块保留？
 
 <details>
+
 <summary>参考答要点</summary>
 
 三个用途：①溯源（答案定位到第几页/哪个标题，用户可验证，D4 带引用问答的地基）；②归因（bad case 判断是切分/检索/生成哪层错，W2 bad case 库前提）；③评测（主客观一致性、忠实度按块统计）。没元数据只能靠猜。见手册 3.4。
@@ -75,6 +77,7 @@ python -m make_sample_pdf
 - [ ] 为什么 `chunk_size <= overlap` 要报错？
 
 <details>
+
 <summary>参考答要点</summary>
 
 步长 = chunk_size - overlap，若 <= 0，`range(0, len, step<=0)` 会死循环或报 ValueError。加校验把隐蔽的死循环变成明确的报错。见手册 3.8。
@@ -84,6 +87,7 @@ python -m make_sample_pdf
 - [ ] 为什么先固定长度切分，不用语义切分？
 
 <details>
+
 <summary>参考答要点</summary>
 
 今天目标不是做最好的切分器，是让表格/跨页/页眉三大难点真实暴露、让 overlap 机制清晰可见。语义切分在 W2 L1 做——先看到问题再学解法。见手册 2.4/3.5。
@@ -98,12 +102,12 @@ python -m make_sample_pdf
 
 在个人仓库根目录（`python -m` 用 PowerShell）：
 
-| # | 做什么 | 算过的标准 | 没过查哪里 |
-| - | ------ | ---------- | ---------- |
-| 1 | `python -m app.eval.verify_parse` | 3 页解析、标题非空、页码 1/2/3 | 解析器逐页遍历；页码是否 i+1 |
-| 2 | `python -m app.eval.verify_overlap` | 相邻块重叠区字符串一致（50 字） | 重叠区取上块 `[-50:]` = 下块 `[:50]`，不是 `[50:]` |
-| 3 | `python -m app.eval.verify_metadata` | 每块带 page_no/title/source，同页标题一致 | chunk_pages 是否把 page 元数据传下去 |
-| 4 | `python -m app.eval.verify_difficulty` | 观察到表格拦腰/跨页断裂/页眉污染 | 这是观察实验，看打印证据 |
+| # | 做什么                                    | 算过的标准                           | 没过查哪里                                   |
+| - | -------------------------------------- | ------------------------------- | --------------------------------------- |
+| 1 | `python -m app.eval.verify_parse`      | 3 页解析、标题非空、页码 1/2/3             | 解析器逐页遍历；页码是否 i+1                        |
+| 2 | `python -m app.eval.verify_overlap`    | 相邻块重叠区字符串一致（50 字）               | 重叠区取上块 `[-50:]` = 下块 `[:50]`，不是 `[50:]` |
+| 3 | `python -m app.eval.verify_metadata`   | 每块带 page_no/title/source，同页标题一致 | chunk_pages 是否把 page 元数据传下去             |
+| 4 | `python -m app.eval.verify_difficulty` | 观察到表格拦腰/跨页断裂/页眉污染               | 这是观察实验，看打印证据                            |
 
 > 实验 2 提醒：重叠区取法是易错点——是**块尾** 50 字，不是块头。用字符串比较，别肉眼数。
 
@@ -133,9 +137,9 @@ git push
 
 ## 收工清单
 
-- [ ] 两个核心文件自己下需求生成、能讲出每个设计理由
-- [ ] 4 个实验亲手跑过、现象对上
-- [ ] 一次 commit 已 push
-- [ ] EVAL_NOTES.md 记了白天切分难点观察（判断，不摘原文）
-- [ ] 闭卷 3 题过关
-- [ ] 没熬夜（卡住记 TODO）
+- [x] 两个核心文件自己下需求生成、能讲出每个设计理由
+- [x] 4 个实验亲手跑过、现象对上
+- [x] 一次 commit 已 push
+- [x] EVAL_NOTES.md 记了白天切分难点观察（判断，不摘原文）
+- [x] 闭卷 3 题过关
+- [x] 没熬夜（卡住记 TODO）
